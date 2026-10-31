@@ -3,22 +3,27 @@ import os
 from flask import Flask
 from config import Config
 from app.extensions import db
+from app.routes.admin import admin_bp
+from app.routes.examiner import examiner_bp
+from app.routes.student import student_bp
 
 
 def create_app():
 
     app = Flask(__name__, instance_relative_config=True)
 
-    # Load application configuration
     app.config.from_object(Config)
 
-    # Ensure the instance folder exists
     os.makedirs(app.instance_path, exist_ok=True)
 
-    # Connect SQLAlchemy to Flask
     db.init_app(app)
 
-    # Import models so SQLAlchemy registers their tables
     from app import models
+    from app.routes.auth import auth_bp
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(examiner_bp)
+    app.register_blueprint(student_bp)
 
     return app

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}EMP{% endblock %}</title>
+</head>
+<body>
+
+    <header>
+        <h1>Examination Management Portal</h1>
+
+        {% if session.get("user_id") %}
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit">Logout</button>
+            </form>
+        {% endif %}
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}
+    {% endblock %}
+
+</body>
+</html>
