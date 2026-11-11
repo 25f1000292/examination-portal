@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Slots{% endblock %}
+
+{% block content %}
+
+<h2>Manage Slots</h2>
+
+<a
+    href="{{ url_for('examiner.create_slot') }}"
+    class="btn btn-primary mt-3"
+>
+    Create New Slot
+</a>
+
+<hr>
+
+<h4>Your Slots</h4>
+
+<table class="table table-bordered mt-3">
+
+    <thead>
+        <tr>
+            <th>Examination</th>
+            <th>Date</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Capacity</th>
+            <th>Available Seats</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for slot in slots %}
+
+        <tr>
+            <td>{{ slot.exam_id }}</td>
+            <td>{{ slot.date }}</td>
+            <td>{{ slot.start_time.strftime('%H:%M') }}</td>
+            <td>{{ slot.end_time.strftime('%H:%M') }}</td>
+            <td>{{ slot.capacity }}</td>
+            <td>{{ slot.available_seats }}</td>
+            <td>{{ slot.status }}</td>
+
+            <td>
+
+                <a
+                    href="{{ url_for('examiner.edit_slot', slot_id=slot.id) }}"
+                    class="btn btn-warning btn-sm"
+                >
+                    Edit
+                </a>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('examiner.delete_slot', slot_id=slot.id) }}"
+                    class="d-inline"
+                >
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        Delete
+                    </button>
+                </form>
+
+            </td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="8">No slots created yet.</td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<a
+    href="{{ url_for('examiner.dashboard') }}"
+    class="btn btn-secondary"
+>
+    Back to Dashboard
+</a>
+
+{% endblock %}

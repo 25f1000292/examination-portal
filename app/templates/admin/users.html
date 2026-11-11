@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+
+<h2>Manage Users</h2>
+
+<table class="table table-bordered mt-3">
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for user in users %}
+
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+            <td>{{ user.status }}</td>
+
+            <td>
+
+                {% if user.role == "examiner" and user.status == "pending" %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('admin.approve_examiner', user_id=user.id) }}"
+                    >
+                        <button type="submit" class="btn btn-success btn-sm">
+                            Approve
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    No action
+
+                {% endif %}
+
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+    Back to Dashboard
+</a>
+
+{% endblock %}

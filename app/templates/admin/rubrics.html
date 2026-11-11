@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Rubrics{% endblock %}
+
+{% block content %}
+
+<h2>Manage Rubrics</h2>
+
+<h4>{{ exam.name }}</h4>
+
+<h5 class="mt-4">Add Rubric Criterion</h5>
+
+<form
+    method="POST"
+    action="{{ url_for('admin.manage_rubrics', exam_id=exam.id) }}"
+>
+
+    <div class="mb-3">
+        <label>Criterion Name</label>
+        <input
+            type="text"
+            name="criterion_name"
+            class="form-control"
+            required
+        >
+    </div>
+
+    <div class="mb-3">
+        <label>Maximum Marks</label>
+        <input
+            type="number"
+            name="max_marks"
+            min="1"
+            class="form-control"
+            required
+        >
+    </div>
+
+    <div class="mb-3">
+        <label>Weightage</label>
+        <input
+            type="number"
+            name="weightage"
+            min="0.01"
+            step="0.01"
+            class="form-control"
+            required
+        >
+    </div>
+
+    <div class="mb-3">
+        <label>Description</label>
+        <textarea
+            name="description"
+            class="form-control"
+        ></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Add Criterion
+    </button>
+
+</form>
+
+<hr>
+
+<h4>Existing Rubric Criteria</h4>
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>Criterion</th>
+            <th>Maximum Marks</th>
+            <th>Weightage</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for rubric in rubrics %}
+
+        <tr>
+            <td>{{ rubric.criterion_name }}</td>
+            <td>{{ rubric.max_marks }}</td>
+            <td>{{ rubric.weightage }}</td>
+            <td>{{ rubric.description }}</td>
+
+            <td>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('admin.delete_rubric', rubric_id=rubric.id) }}"
+                >
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        Delete
+                    </button>
+                </form>
+
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<a
+    href="{{ url_for('admin.examinations') }}"
+    class="btn btn-secondary"
+>
+    Back to Examinations
+</a>
+
+{% endblock %}

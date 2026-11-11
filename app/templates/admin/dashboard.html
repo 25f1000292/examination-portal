@@ -1,9 +1,57 @@
 {% extends "base.html" %}
 
-{% block title %}
-Admin Dashboard
-{% endblock %}
+{% block title %}Admin Dashboard{% endblock %}
 
 {% block content %}
-    <h2>Welcome to Admin Dashboard</h2>
+
+<h2>Admin Dashboard</h2>
+
+<div class="row mt-4">
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Total Users</h5>
+            <h3>{{ total_users }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Total Courses</h5>
+            <h3>{{ total_courses }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Total Examinations</h5>
+            <h3>{{ total_examinations }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3">
+            <h5>Pending Examiners</h5>
+            <h3>{{ pending_examiners }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<div class="mt-4">
+
+    <a href="{{ url_for('admin.users') }}" class="btn btn-primary">
+        Manage Users
+    </a>
+
+    <a href="{{ url_for('admin.courses') }}" class="btn btn-primary">
+        Manage Courses
+    </a>
+
+    <a href="{{ url_for('admin.examinations') }}" class="btn btn-primary">
+        Manage Examinations
+    </a>
+
+</div>
+
 {% endblock %}
