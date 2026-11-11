@@ -20,48 +20,70 @@ The application supports three types of users:
 - Bootstrap 5
 - Werkzeug
 
-## Project Progress
 
-### Task 0: Project Setup
-- Created the Flask project structure.
-- Set up the Python virtual environment.
-- Installed project dependencies.
-- Configured the Flask application using the application factory pattern.
-- Initialized Git and connected the project to GitHub.
+## Development Progress
+
+### Task 0: Environment Setup
+- Created project directory structure.
+- Configured Python virtual environment.
+- Installed Flask and required dependencies.
+- Configured Git and GitHub repository.
+- Implemented Flask application factory.
 
 ### Task 1: Database Models
-Implemented the following database models:
-- User
-- Course
-- Examination
-- Rubric
-- Slot
-- Booking
-- Evaluation
-- EvaluationScore
-
-Defined primary keys, foreign keys, and database constraints.
+- Created SQLAlchemy database extension.
+- Implemented the following models:
+  - User
+  - Course
+  - Examination
+  - Rubric
+  - Slot
+  - Booking
+  - Evaluation
+  - EvaluationScore
+- Defined primary keys, foreign keys and relationships.
 
 ### Task 2: Database Initialization
-- Configured SQLite database connection.
-- Initialized Flask-SQLAlchemy.
-- Created database tables using `db.create_all()`.
-- Created the initial admin account through database seeding.
-- Implemented password hashing for the admin account.
+- Configured SQLite database.
+- Implemented database initialization using SQLAlchemy.
+- Created initial admin account.
+- Implemented admin password hashing.
 
-### Task 3: Authentication
+### Task 3: Authentication and Templates
 - Implemented student and examiner registration.
 - Added duplicate email validation.
-- Implemented password hashing during registration.
-- Added examiner pending-approval status.
-- Implemented login and password verification.
-- Implemented Flask session creation.
-- Implemented logout functionality.
-- Created separate dashboard routes for admin, examiner, and student.
-- Created basic HTML templates using Jinja2.
-- Implemented shared template inheritance using `base.html`.
-- Tested student registration and login.
-- Tested duplicate email validation and examiner pending-status validation.
+- Implemented password hashing and verification.
+- Added examiner pending approval status.
+- Implemented login and logout using Flask sessions.
+- Created role-specific dashboards.
+- Implemented Jinja2 template inheritance and flash messages.
+
+### Task 4: Role-Based Access Control
+- Implemented login-required and role-based decorators.
+- Restricted admin, examiner and student routes.
+- Added database-based user and account status verification.
+- Prevented unauthorized dashboard access.
+
+### Task 5: Admin Management
+- Implemented admin dashboard with summary counts.
+- Added user listing and examiner approval.
+- Implemented course creation, viewing, editing and deletion.
+- Implemented examination creation, viewing, editing and deletion.
+- Implemented rubric criterion creation, viewing and deletion.
+- Added input validation and dependency checks before deletion.
+
+### Task 6: Examiner Slot Management
+- Implemented examiner dashboard.
+- Added examination and slot listing.
+- Implemented slot creation, editing and deletion.
+- Added slot creation window validation.
+- Added booking-window restrictions for editing and deletion.
+- Added capacity and date/time validation.
+- Added checks to prevent overlapping slots for the same examiner.
+- Automatically assigned slots to the logged-in examiner.
+
+
+
 
 ## Project Structure
 
@@ -132,13 +154,9 @@ python run.py
 http://127.0.0.1:5000/
 ```
 
-## Upcoming Tasks
-
-- Authentication and role-based access control
-- Admin functionality
-- Examiner slot management
-- Student slot booking and cancellation
-- Rubric-based evaluation
-- Admin booking management and overrides
-- Testing and validation
-- Documentation and final packaging
+### Upcoming Tasks
+- Student slot search and booking.
+- Booking cancellation and capacity management.
+- Rubric-based evaluation.
+- Admin booking overrides and examiner reassignment.
+- Final testing, documentation and project packaging.
