@@ -2,161 +2,198 @@
 
 ## Project Overview
 
-The Examination Management Portal is a web application designed to manage examinations, examiner slots, student bookings, and evaluation processes.
+The Examination Management Portal is a centralized web application designed to manage examination activities for three types of users:
 
-The application supports three types of users:
-- Admin
-- Examiner
-- Student
+- **Admin:** Manages users, courses, examinations, rubrics, and examination records.
+- **Examiner:** Creates examination slots, manages student rosters, and evaluates students.
+- **Student:** Searches examinations, books available slots, cancels bookings, and views evaluation results.
 
 ## Technology Stack
 
-- Python
-- Flask
-- Flask-SQLAlchemy
-- SQLite
-- HTML5
-- Jinja2
-- Bootstrap 5
-- Werkzeug
+- **Backend:** Python, Flask
+- **Database:** SQLite
+- **ORM:** Flask-SQLAlchemy
+- **Frontend:** HTML5, CSS3, Bootstrap 5
+- **Templating:** Jinja2
+- **Version Control:** Git and GitHub
 
+JavaScript is not used for core application functionality. Operations are handled through server-side Flask routes and HTTP GET/POST requests.
 
-## Development Progress
+## Implemented Features
 
-### Task 0: Environment Setup
-- Created project directory structure.
-- Configured Python virtual environment.
-- Installed Flask and required dependencies.
-- Configured Git and GitHub repository.
-- Implemented Flask application factory.
+### 1. Project Setup
+- Flask application factory structure.
+- Virtual environment and dependency management.
+- Git and GitHub integration.
 
-### Task 1: Database Models
-- Created SQLAlchemy database extension.
-- Implemented the following models:
-  - User
-  - Course
-  - Examination
-  - Rubric
-  - Slot
-  - Booking
-  - Evaluation
-  - EvaluationScore
-- Defined primary keys, foreign keys and relationships.
+### 2. Database Design
+Implemented eight database models:
 
-### Task 2: Database Initialization
-- Configured SQLite database.
-- Implemented database initialization using SQLAlchemy.
-- Created initial admin account.
-- Implemented admin password hashing.
+- User
+- Course
+- Examination
+- Rubric
+- Slot
+- Booking
+- Evaluation
+- EvaluationScore
 
-### Task 3: Authentication and Templates
-- Implemented student and examiner registration.
-- Added duplicate email validation.
-- Implemented password hashing and verification.
-- Added examiner pending approval status.
-- Implemented login and logout using Flask sessions.
-- Created role-specific dashboards.
-- Implemented Jinja2 template inheritance and flash messages.
+### 3. Authentication and User Management
+- Student and examiner registration.
+- Secure password hashing.
+- Login and logout functionality.
+- Session management.
+- Admin account seeding.
+- Examiner approval workflow.
 
-### Task 4: Role-Based Access Control
-- Implemented login-required and role-based decorators.
-- Restricted admin, examiner and student routes.
-- Added database-based user and account status verification.
-- Prevented unauthorized dashboard access.
+### 4. Role-Based Access Control
+- Separate access permissions for Admin, Examiner, and Student.
+- Protected routes using authentication and authorization decorators.
 
-### Task 5: Admin Management
-- Implemented admin dashboard with summary counts.
-- Added user listing and examiner approval.
-- Implemented course creation, viewing, editing and deletion.
-- Implemented examination creation, viewing, editing and deletion.
-- Implemented rubric criterion creation, viewing and deletion.
-- Added input validation and dependency checks before deletion.
+### 5. Admin Management
+- User management and examiner approval.
+- Course creation, editing, and deletion.
+- Examination creation, editing, and deletion.
+- Rubric creation and management.
 
-### Task 6: Examiner Slot Management
-- Implemented examiner dashboard.
-- Added examination and slot listing.
-- Implemented slot creation, editing and deletion.
-- Added slot creation window validation.
-- Added booking-window restrictions for editing and deletion.
-- Added capacity and date/time validation.
-- Added checks to prevent overlapping slots for the same examiner.
-- Automatically assigned slots to the logged-in examiner.
+### 6. Examiner Slot Management
+- Create examination slots.
+- Edit and delete eligible slots.
+- Validate slot creation windows.
+- Check overlapping slots.
+- Manage slot capacity.
 
+### 7. Student Examination Booking
+- Search available examinations.
+- View available examination slots.
+- Book examination slots.
+- Prevent duplicate active bookings for the same examination.
+- Enforce slot capacity.
+- Cancel bookings before the cancellation deadline.
+- Restore available seats after cancellation.
 
-
+### 8. Examiner Evaluation
+- View student rosters for assigned slots.
+- Evaluate only students booked in the examiner's own slots.
+- Enter marks according to examination rubrics.
+- Store evaluation scores and remarks.
+- View student scorecards.
 
 ## Project Structure
 
 ```text
 examination_portal/
+│
 ├── app/
 │   ├── __init__.py
 │   ├── extensions.py
 │   ├── models.py
+│   │
 │   ├── routes/
 │   │   ├── __init__.py
 │   │   ├── auth.py
 │   │   ├── admin.py
 │   │   ├── examiner.py
-│   │   └── student.py
+│   │   ├── student.py
+│   │   └── decorators.py
+│   │
 │   ├── templates/
 │   │   ├── base.html
 │   │   ├── auth/
 │   │   ├── admin/
 │   │   ├── examiner/
 │   │   └── student/
+│   │
 │   └── static/
 │       └── css/
+│           └── style.css
+│
 ├── instance/
+│   └── examination.db
+│
 ├── config.py
 ├── init_db.py
-├── requirements.txt
 ├── run.py
+├── requirements.txt
+├── test_app.py
 └── README.md
+```
 
-## Running the Application
+## Installation and Setup
 
-1. Clone the repository.
-2. Navigate to the project directory.
-3. Create a virtual environment:
+### 1. Clone the repository
+
+```powershell
+git clone <repository-url>
+cd examination_portal
+```
+
+### 2. Create a virtual environment
 
 ```powershell
 python -m venv .venv
 ```
 
-4. Activate the virtual environment:
+### 3. Activate the virtual environment
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-5. Install dependencies:
+### 4. Install dependencies
 
 ```powershell
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-6. Initialize the database:
+### 5. Initialize the database
 
 ```powershell
 python init_db.py
 ```
 
-7. Start the Flask application:
+### 6. Run the application
 
 ```powershell
 python run.py
 ```
 
-8. Open the application at:
+Open the application at:
 
 ```text
-http://127.0.0.1:5000/
+http://127.0.0.1:5000
 ```
 
-### Upcoming Tasks
-- Student slot search and booking.
-- Booking cancellation and capacity management.
-- Rubric-based evaluation.
-- Admin booking overrides and examiner reassignment.
-- Final testing, documentation and project packaging.
+## Development Admin Account
+
+The development admin account is seeded through `init_db.py`.
+
+- Email: `admin@example.com`
+- Password: `Admin@123`
+
+These are development credentials and should be changed before production deployment.
+
+## Testing
+
+The implemented features have been tested, including:
+
+- Database connectivity and table creation.
+- Authentication and session handling.
+- Role-based route protection.
+- Course, examination, and rubric management.
+- Examination slot management.
+- Student booking and cancellation.
+- Slot capacity validation.
+- Examiner evaluation and scorecard generation.
+
+## Remaining Work
+
+- **Task 9:** Admin overrides, booking rescheduling, examiner reassignment, and record management.
+- **Task 10:** Final security, validation, and no-JavaScript audit.
+- **Task 11:** Project report, ER diagram, route documentation, AI usage declaration, demonstration video, and final submission packaging.
+
+## Project Status
+
+Tasks 0–8: Implemented and tested.
+
+Tasks 9–11: Pending implementation and finalization.
