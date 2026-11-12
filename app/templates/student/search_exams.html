@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+
+{% block title %}Search Examinations{% endblock %}
+
+{% block content %}
+
+<h2>Search Examinations</h2>
+
+<form method="GET" action="{{ url_for('student.search_exams') }}">
+
+    <div class="mb-3">
+        <label>Search by course code, course name or exam name</label>
+
+        <input
+            type="text"
+            name="search"
+            class="form-control"
+            value="{{ search_query }}"
+        >
+    </div>
+
+    <div class="mb-3">
+        <label>Examination Type</label>
+
+        <select name="exam_type" class="form-select">
+
+            <option value="">All Types</option>
+
+            {% for exam_type in ["Viva", "Practical", "Project Demo", "Assessment"] %}
+
+                <option
+                    value="{{ exam_type }}"
+                    {% if selected_exam_type == exam_type %}selected{% endif %}
+                >
+                    {{ exam_type }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Search
+    </button>
+
+</form>
+
+<hr>
+
+<h4>Available Examinations</h4>
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>Examination</th>
+            <th>Type</th>
+            <th>Duration</th>
+            <th>Maximum Marks</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for exam in examinations %}
+
+        <tr>
+            <td>{{ exam.name }}</td>
+            <td>{{ exam.exam_type }}</td>
+            <td>{{ exam.duration_mins }} minutes</td>
+            <td>{{ exam.max_marks }}</td>
+
+            <td>
+                <a
+                    href="{{ url_for('student.exam_slots', exam_id=exam.id) }}"
+                    class="btn btn-primary btn-sm"
+                >
+                    View Slots
+                </a>
+            </td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="5">No examinations found.</td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<a href="{{ url_for('student.dashboard') }}"
+   class="btn btn-secondary">
+    Back to Dashboard
+</a>
+
+{% endblock %}

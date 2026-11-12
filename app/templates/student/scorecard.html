@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+
+{% block title %}Examination Scorecard{% endblock %}
+
+{% block content %}
+
+<h2>Examination Scorecard</h2>
+
+<h4>{{ exam.name }}</h4>
+
+<p>
+    <strong>Student:</strong>
+    {{ g.user.name }}
+</p>
+
+<p>
+    <strong>Total Marks:</strong>
+    {{ evaluation.total_marks }} / {{ exam.max_marks }}
+</p>
+
+<p>
+    <strong>Percentage:</strong>
+    {{ "%.2f"|format(percentage) }}%
+</p>
+
+<hr>
+
+<h4>Criterion-wise Marks</h4>
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>Criterion</th>
+            <th>Marks Obtained</th>
+            <th>Maximum Marks</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for score, rubric in score_rows %}
+
+        <tr>
+            <td>{{ rubric.criterion_name }}</td>
+            <td>{{ score.marks_obtained }}</td>
+            <td>{{ rubric.max_marks }}</td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<h4>Examiner Remarks</h4>
+
+<p>{{ evaluation.remarks or "No remarks provided." }}</p>
+
+<a href="{{ url_for('student.bookings') }}"
+   class="btn btn-secondary">
+    Back to Bookings
+</a>
+
+{% endblock %}

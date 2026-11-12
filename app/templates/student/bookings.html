@@ -1,0 +1,86 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+
+<h2>My Bookings</h2>
+
+<table class="table table-bordered mt-3">
+
+    <thead>
+        <tr>
+            <th>Examination</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for booking, slot, exam in booking_rows %}
+
+        <tr>
+            <td>{{ exam.name }}</td>
+            <td>{{ slot.date }}</td>
+
+            <td>
+                {{ slot.start_time.strftime('%H:%M') }}
+                -
+                {{ slot.end_time.strftime('%H:%M') }}
+            </td>
+
+            <td>{{ booking.status }}</td>
+
+            <td>
+
+                {% if booking.status == "Booked" %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('student.cancel_booking', booking_id=booking.id) }}"
+                    >
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            Cancel
+                        </button>
+                    </form>
+
+                {% elif booking.status == "Completed" %}
+
+                    <a
+                        href="{{ url_for('student.scorecard', booking_id=booking.id) }}"
+                        class="btn btn-primary btn-sm"
+                    >
+                        View Scorecard
+                    </a>
+
+                {% else %}
+
+                    No action
+
+                {% endif %}
+
+            </td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="5">You have no bookings.</td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<a href="{{ url_for('student.dashboard') }}"
+   class="btn btn-secondary">
+    Back to Dashboard
+</a>
+
+{% endblock %}

@@ -1,30 +1,49 @@
+
 {% extends "base.html" %}
 
-{% block title %}Examiner Dashboard{% endblock %}
+{% block title %}Student Dashboard{% endblock %}
 
 {% block content %}
 
-<h2>Examiner Dashboard</h2>
+<h2>Student Dashboard</h2>
 
-<div class="card p-3 mt-4">
-    <h5>Your Total Slots</h5>
-    <h3>{{ total_slots }}</h3>
+<p>Welcome, {{ g.user.name }}.</p>
+
+<div class="row mt-4">
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Available Examinations</h5>
+            <h3>{{ available_examinations }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Active Bookings</h5>
+            <h3>{{ active_bookings }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Completed Examinations</h5>
+            <h3>{{ completed_bookings }}</h3>
+        </div>
+    </div>
+
 </div>
 
 <div class="mt-4">
 
-    <a
-        href="{{ url_for('examiner.slots') }}"
-        class="btn btn-primary"
-    >
-        Manage Slots
+    <a href="{{ url_for('student.search_exams') }}"
+       class="btn btn-primary">
+        Search Examinations
     </a>
 
-    <a
-        href="{{ url_for('examiner.create_slot') }}"
-        class="btn btn-success"
-    >
-        Create Slot
+    <a href="{{ url_for('student.bookings') }}"
+       class="btn btn-success">
+        My Bookings
     </a>
 
 </div>

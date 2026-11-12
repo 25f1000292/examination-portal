@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Roster{% endblock %}
+
+{% block content %}
+
+<h2>Student Roster</h2>
+
+<table class="table table-bordered mt-3">
+
+    <thead>
+        <tr>
+            <th>Examination</th>
+            <th>Slot Date</th>
+            <th>Student</th>
+            <th>Email</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for slot, exam, booking, student in roster_rows %}
+
+        <tr>
+            <td>{{ exam.name }}</td>
+            <td>{{ slot.date }}</td>
+            <td>{{ student.name }}</td>
+            <td>{{ student.email }}</td>
+
+            <td>
+                <a
+                    href="{{ url_for('examiner.evaluate_student', booking_id=booking.id) }}"
+                    class="btn btn-primary btn-sm"
+                >
+                    Evaluate
+                </a>
+            </td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="5">
+                No students have booked your slots.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<a href="{{ url_for('examiner.dashboard') }}"
+   class="btn btn-secondary">
+    Back to Dashboard
+</a>
+
+{% endblock %}

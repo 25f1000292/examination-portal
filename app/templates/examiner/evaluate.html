@@ -1,0 +1,80 @@
+
+{% extends "base.html" %}
+
+{% block title %}Evaluate Student{% endblock %}
+
+{% block content %}
+
+<h2>Student Evaluation</h2>
+
+<h4>{{ student.name }}</h4>
+
+<p>
+    <strong>Examination:</strong>
+    {{ exam.name }}
+</p>
+
+<p>
+    <strong>Maximum Marks:</strong>
+    {{ exam.max_marks }}
+</p>
+
+<form
+    method="POST"
+    action="{{ url_for('examiner.evaluate_student', booking_id=booking.id) }}"
+>
+
+    <h4 class="mt-4">Evaluation Criteria</h4>
+
+    {% for rubric in rubrics %}
+
+        <div class="card p-3 mb-3">
+
+            <h5>{{ rubric.criterion_name }}</h5>
+
+            <p>{{ rubric.description }}</p>
+
+            <p>
+                Maximum Marks: {{ rubric.max_marks }}
+            </p>
+
+            <label>Marks Obtained</label>
+
+            <input
+                type="number"
+                name="rubric_{{ rubric.id }}"
+                min="0"
+                max="{{ rubric.max_marks }}"
+                step="0.01"
+                class="form-control"
+                required
+            >
+
+        </div>
+
+    {% endfor %}
+
+    <div class="mb-3">
+
+        <label>Examiner Remarks</label>
+
+        <textarea
+            name="remarks"
+            class="form-control"
+            rows="4"
+        ></textarea>
+
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Submit Evaluation
+    </button>
+
+    <a href="{{ url_for('examiner.roster') }}"
+       class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>
+
+{% endblock %}
