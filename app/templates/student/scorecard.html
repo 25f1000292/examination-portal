@@ -27,6 +27,7 @@
 <hr>
 
 <h4>Criterion-wise Marks</h4>
+<p class="text-muted">The final total above is calculated using each criterion's relative weightage. The marks below show the raw marks awarded against each criterion.</p>
 
 <table class="table table-bordered">
 
@@ -35,6 +36,7 @@
             <th>Criterion</th>
             <th>Marks Obtained</th>
             <th>Maximum Marks</th>
+            <th>Relative Weightage</th>
         </tr>
     </thead>
 
@@ -46,6 +48,7 @@
             <td>{{ rubric.criterion_name }}</td>
             <td>{{ score.marks_obtained }}</td>
             <td>{{ rubric.max_marks }}</td>
+            <td>{{ rubric.weightage }}</td>
         </tr>
 
         {% endfor %}

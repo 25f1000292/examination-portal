@@ -1,51 +1,180 @@
-
 {% extends "base.html" %}
 
-{% block title %}Student Dashboard{% endblock %}
+{% block title %}Student Dashboard - EMP{% endblock %}
 
 {% block content %}
 
-<h2>Student Dashboard</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Student Dashboard</h2>
+    <span class="text-muted">Welcome, <strong>{{ g.user.name }}</strong></span>
+</div>
+<hr>
 
-<p>Welcome, {{ g.user.name }}.</p>
-
-<div class="row mt-4">
-
-    <div class="col-md-4">
-        <div class="card p-3">
-            <h5>Available Examinations</h5>
-            <h3>{{ available_examinations }}</h3>
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary p-3">
+            <h6 class="card-title">Available Exams</h6>
+            <h2>{{ available_examinations }}</h2>
+            <small class="text-white-50">Open for booking</small>
         </div>
     </div>
-
-    <div class="col-md-4">
-        <div class="card p-3">
-            <h5>Active Bookings</h5>
-            <h3>{{ active_bookings }}</h3>
+    <div class="col-md-3">
+        <div class="card text-white bg-info p-3">
+            <h6 class="card-title">Available Slots</h6>
+            <h2>{{ available_slots_count }}</h2>
+            <small class="text-white-50">Across open exams</small>
         </div>
     </div>
-
-    <div class="col-md-4">
-        <div class="card p-3">
-            <h5>Completed Examinations</h5>
-            <h3>{{ completed_bookings }}</h3>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning p-3">
+            <h6 class="card-title">Active Bookings</h6>
+            <h2>{{ active_bookings }}</h2>
+            <small class="text-white-50">Upcoming exams</small>
         </div>
     </div>
-
+    <div class="col-md-3">
+        <div class="card text-white bg-success p-3">
+            <h6 class="card-title">Completed Exams</h6>
+            <h2>{{ completed_bookings }}</h2>
+            <small class="text-white-50">Evaluations recorded</small>
+        </div>
+    </div>
 </div>
 
-<div class="mt-4">
+<!-- Quick Navigation Links -->
+<div class="mb-4">
+    <a href="{{ url_for('student.search_exams') }}" class="btn btn-primary me-2">Browse Examinations</a>
+    <a href="{{ url_for('student.bookings') }}" class="btn btn-outline-primary me-2">My Bookings History</a>
+    <a href="{{ url_for('student.profile') }}" class="btn btn-outline-secondary">My Profile</a>
+</div>
 
-    <a href="{{ url_for('student.search_exams') }}"
-       class="btn btn-primary">
-        Search Examinations
-    </a>
+<!-- Upcoming Booked Slots Section -->
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">Your Upcoming Booked Slots</h5>
+    </div>
+    <div class="card-body">
+        {% if upcoming_bookings %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Examination</th>
+                        <th>Type</th>
+                        <th>Slot Date</th>
+                        <th>Slot Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking, slot, exam in upcoming_bookings %}
+                    <tr>
+                        <td>{{ booking.id }}</td>
+                        <td><strong>{{ exam.name }}</strong></td>
+                        <td>{{ exam.exam_type }}</td>
+                        <td>{{ slot.date }}</td>
+                        <td>{{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}</td>
+                        <td><span class="badge bg-primary">{{ booking.status }}</span></td>
+                        <td>
+                            <form method="POST" action="{{ url_for('student.cancel_booking', booking_id=booking.id) }}"
+                                  onsubmit="return confirm('Are you sure you want to cancel this booking?');" class="d-inline">
+                                <button type="submit" class="btn btn-danger btn-sm">Cancel Booking</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">You have no upcoming examination bookings. <a href="{{ url_for('student.search_exams') }}">Browse available examinations to book a slot.</a></p>
+        {% endif %}
+    </div>
+</div>
 
-    <a href="{{ url_for('student.bookings') }}"
-       class="btn btn-success">
-        My Bookings
-    </a>
+<!-- Published Results Section -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Published Examination Results</h5>
+    </div>
+    <div class="card-body">
+        {% if published_results %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Examination</th>
+                        <th>Exam Date</th>
+                        <th>Total Marks</th>
+                        <th>Percentage</th>
+                        <th>Feedback</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking, slot, exam, evaluation, percentage in published_results %}
+                    <tr>
+                        <td><strong>{{ exam.name }}</strong></td>
+                        <td>{{ slot.date }}</td>
+                        <td>{{ evaluation.total_marks }} / {{ exam.max_marks }}</td>
+                        <td><strong>{{ "%.1f"|format(percentage) }}%</strong></td>
+                        <td>{{ evaluation.remarks or "No remarks" }}</td>
+                        <td>
+                            <a href="{{ url_for('student.scorecard', booking_id=booking.id) }}" class="btn btn-sm btn-info">View Scorecard</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No published examination results yet.</p>
+        {% endif %}
+    </div>
+</div>
 
+<!-- Available Examinations Section -->
+<div class="card">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">Examinations Open for Booking</h5>
+    </div>
+    <div class="card-body">
+        {% if available_exams %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Course</th>
+                        <th>Type</th>
+                        <th>Duration</th>
+                        <th>Booking Closes</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in available_exams %}
+                    <tr>
+                        <td><strong>{{ exam.name }}</strong></td>
+                        <td>{{ exam.course.code if exam.course else '' }}</td>
+                        <td>{{ exam.exam_type }}</td>
+                        <td>{{ exam.duration_mins }} mins</td>
+                        <td>{{ exam.booking_end.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <a href="{{ url_for('student.exam_slots', exam_id=exam.id) }}" class="btn btn-sm btn-primary">View Slots</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No examinations are currently open for booking.</p>
+        {% endif %}
+    </div>
 </div>
 
 {% endblock %}
