@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Examiner Dashboard{% endblock %}
@@ -5,36 +6,111 @@
 {% block content %}
 
 <h2>Examiner Dashboard</h2>
-
 <p>Welcome to the Examination Management Portal.</p>
 
-<div class="card p-3 mt-4">
-    <h5>Your Total Slots</h5>
-    <h3>{{ total_slots }}</h3>
+<!-- Dashboard Statistics -->
+<div class="row mt-4">
+
+    <div class="col-md-4 mb-3">
+        <div class="card p-3">
+            <h5>Your Total Slots</h5>
+            <h3>{{ total_slots }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card p-3">
+            <h5>Students Booked</h5>
+            <h3>{{ total_students_booked }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card p-3">
+            <h5>Pending Evaluations</h5>
+            <h3>{{ pending_evaluations }}</h3>
+        </div>
+    </div>
+
 </div>
 
+<!-- Quick Actions -->
 <div class="mt-4">
-
-    <a
-        href="{{ url_for('examiner.slots') }}"
-        class="btn btn-primary"
-    >
+    <a href="{{ url_for('examiner.slots') }}" class="btn btn-primary">
         Manage Slots
     </a>
 
-    <a
-        href="{{ url_for('examiner.create_slot') }}"
-        class="btn btn-success"
-    >
+    <a href="{{ url_for('examiner.create_slot') }}" class="btn btn-success">
         Create Slot
     </a>
-    <a
-        href="{{ url_for('examiner.roster') }}"
-        class="btn btn-info"
-    >
+
+    <a href="{{ url_for('examiner.roster') }}" class="btn btn-info">
         View Student Roster
     </a>
-
 </div>
+
+<hr class="mt-4">
+
+<!-- Examinations assigned through the examiner's slots -->
+<h4 class="mt-4">Your Assigned Examinations</h4>
+
+<table class="table table-bordered mt-3">
+    <thead>
+        <tr>
+            <th>Examination ID</th>
+            <th>Examination Name</th>
+            <th>Exam Type</th>
+            <th>Maximum Marks</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for exam in examinations %}
+        <tr>
+            <td>{{ exam.id }}</td>
+            <td>{{ exam.name }}</td>
+            <td>{{ exam.exam_type }}</td>
+            <td>{{ exam.max_marks }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4">No examinations assigned yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Examiner's Slots -->
+<h4 class="mt-4">Your Slots</h4>
+
+<table class="table table-bordered mt-3">
+    <thead>
+        <tr>
+            <th>Examination</th>
+            <th>Date</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Available Seats</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for slot, exam in slot_rows %}
+        <tr>
+            <td>{% if exam %}{{ exam.name }}{% else %}Unavailable{% endif %}</td>
+            <td>{{ slot.date }}</td>
+            <td>{{ slot.start_time.strftime('%H:%M') }}</td>
+            <td>{{ slot.end_time.strftime('%H:%M') }}</td>
+            <td>{{ slot.available_seats }}</td>
+            <td>{{ slot.status }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">You have not created any slots yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 
 {% endblock %}

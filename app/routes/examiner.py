@@ -1,5 +1,9 @@
 
 from datetime import datetime, date, time
+from math import isfinite
+
+from sqlalchemy import func
+from sqlalchemy.exc import SQLAlchemyError
 
 from flask import (
     Blueprint,
@@ -24,6 +28,7 @@ from app.models import (
 )
 
 from app.routes.decorators import role_required
+from app.lifecycle import refresh_lifecycle
 
 
 examiner_bp = Blueprint("examiner", __name__)
@@ -36,16 +41,57 @@ examiner_bp = Blueprint("examiner", __name__)
 @examiner_bp.route("/examiner/dashboard")
 @role_required("examiner")
 def dashboard():
+    refresh_lifecycle()
 
-    total_slots = Slot.query.filter_by(
+    # An examiner is associated with an examination through their slots.
+    exam_ids = db.session.query(Slot.exam_id).filter_by(
         examiner_id=g.user.id
-    ).count()
+    ).distinct().all()
+    exam_ids = [row[0] for row in exam_ids]
+
+    examinations = Examination.query.filter(
+        Examination.id.in_(exam_ids)
+    ).all() if exam_ids else []
+
+    slots = Slot.query.filter_by(
+        examiner_id=g.user.id
+    ).order_by(Slot.date, Slot.start_time).all()
+
+    total_slots = len(slots)
+
+    total_students_booked = (
+        Booking.query
+        .join(Slot, Booking.slot_id == Slot.id)
+        .filter(Slot.examiner_id == g.user.id, Booking.status == "Booked")
+        .count()
+    )
+
+    pending_evaluations = (
+        Booking.query
+        .join(Slot, Booking.slot_id == Slot.id)
+        .outerjoin(Evaluation, Evaluation.booking_id == Booking.id)
+        .filter(
+            Slot.examiner_id == g.user.id,
+            Booking.status == "Booked",
+            Evaluation.id.is_(None)
+        )
+        .count()
+    )
+
+    slot_rows = []
+    for slot in slots[:5]:
+        exam = db.session.get(Examination, slot.exam_id)
+        slot_rows.append((slot, exam))
 
     return render_template(
         "examiner/dashboard.html",
-        total_slots=total_slots
+        examinations=examinations,
+        slots=slots,
+        slot_rows=slot_rows,
+        total_slots=total_slots,
+        total_students_booked=total_students_booked,
+        pending_evaluations=pending_evaluations
     )
-
 
 # --------------------------------------------------
 # VIEW SLOTS
@@ -55,9 +101,9 @@ def dashboard():
 @role_required("examiner")
 def slots():
 
-    all_examinations = Examination.query.filter_by(
-        status="active"
-    ).all()
+    refresh_lifecycle()
+
+    all_examinations = Examination.query.all()
 
     all_slots = Slot.query.filter_by(
         examiner_id=g.user.id
@@ -88,7 +134,9 @@ def has_overlapping_slot(
     query = Slot.query.filter(
         Slot.examiner_id == examiner_id,
         Slot.date == slot_date,
-        Slot.status != "Cancelled",
+        func.lower(Slot.status).notin_(
+            ("cancelled", "completed")
+        ),
         Slot.start_time < end_time,
         Slot.end_time > start_time
     )
@@ -146,14 +194,15 @@ def create_slot():
             exam_id
         )
 
-        if exam is None or exam.status != "active":
+        if exam is None or exam.status not in ["Slot Creation", "Booking Open", "active"]:
 
-            flash("Invalid examination.")
+            flash("Examination is not available for slot creation.")
 
             return redirect(url_for("examiner.create_slot"))
 
         now = datetime.now()
 
+        # Check slot creation window.
         if not (
             exam.slot_creation_start
             <= now
@@ -176,9 +225,10 @@ def create_slot():
 
             return redirect(url_for("examiner.create_slot"))
 
-        if slot_date < date.today():
+        # Prevent past or already-started slots.
+        if datetime.combine(slot_date, start_time) <= now:
 
-            flash("Cannot create a slot for a past date.")
+            flash("Cannot create a slot for a past or started time.")
 
             return redirect(url_for("examiner.create_slot"))
 
@@ -193,27 +243,34 @@ def create_slot():
 
             return redirect(url_for("examiner.create_slot"))
 
-        new_slot = Slot(
-            exam_id=exam_id,
-            examiner_id=g.user.id,
-            date=slot_date,
-            start_time=start_time,
-            end_time=end_time,
-            capacity=capacity,
-            available_seats=capacity,
-            status="Available"
-        )
+        try:
 
-        db.session.add(new_slot)
+            new_slot = Slot(
+                exam_id=exam_id,
+                examiner_id=g.user.id,
+                date=slot_date,
+                start_time=start_time,
+                end_time=end_time,
+                capacity=capacity,
+                available_seats=capacity,
+                status="Available"
+            )
 
-        db.session.commit()
+            db.session.add(new_slot)
+            db.session.commit()
 
-        flash("Slot created successfully.")
+            flash("Slot created successfully.")
+
+        except SQLAlchemyError:
+
+            db.session.rollback()
+
+            flash("Could not create slot. Please try again.")
 
         return redirect(url_for("examiner.slots"))
 
-    examinations = Examination.query.filter_by(
-        status="active"
+    examinations = Examination.query.filter(
+        Examination.status.in_(["Slot Creation", "Booking Open", "active"])
     ).all()
 
     return render_template(
@@ -304,9 +361,9 @@ def edit_slot(slot_id):
                 url_for("examiner.edit_slot", slot_id=slot_id)
             )
 
-        if slot_date < date.today():
+        if datetime.combine(slot_date, start_time) <= datetime.now():
 
-            flash("Cannot set a slot for a past date.")
+            flash("Cannot set a slot for a past or started time.")
 
             return redirect(
                 url_for("examiner.edit_slot", slot_id=slot_id)
@@ -326,16 +383,24 @@ def edit_slot(slot_id):
                 url_for("examiner.edit_slot", slot_id=slot_id)
             )
 
-        slot.date = slot_date
-        slot.start_time = start_time
-        slot.end_time = end_time
-        slot.capacity = capacity
-        slot.available_seats = capacity
-        slot.status = "Available"
+        try:
 
-        db.session.commit()
+            slot.date = slot_date
+            slot.start_time = start_time
+            slot.end_time = end_time
+            slot.capacity = capacity
+            slot.available_seats = capacity
+            slot.status = "Available"
 
-        flash("Slot updated successfully.")
+            db.session.commit()
+
+            flash("Slot updated successfully.")
+
+        except SQLAlchemyError:
+
+            db.session.rollback()
+
+            flash("Could not update slot. Please try again.")
 
         return redirect(url_for("examiner.slots"))
 
@@ -391,11 +456,18 @@ def delete_slot(slot_id):
 
         return redirect(url_for("examiner.slots"))
 
-    db.session.delete(slot)
+    try:
 
-    db.session.commit()
+        db.session.delete(slot)
+        db.session.commit()
 
-    flash("Slot deleted successfully.")
+        flash("Slot deleted successfully.")
+
+    except SQLAlchemyError:
+
+        db.session.rollback()
+
+        flash("Could not delete slot. Please try again.")
 
     return redirect(url_for("examiner.slots"))
 
@@ -407,6 +479,9 @@ def delete_slot(slot_id):
 @examiner_bp.route("/examiner/roster")
 @role_required("examiner")
 def roster():
+
+    refresh_lifecycle()
+    current_datetime = datetime.now()
 
     slots = Slot.query.filter_by(
         examiner_id=g.user.id
@@ -424,6 +499,9 @@ def roster():
             slot.exam_id
         )
 
+        if exam is None:
+            continue
+
         bookings = Booking.query.filter_by(
             slot_id=slot.id,
             status="Booked"
@@ -436,13 +514,16 @@ def roster():
                 booking.student_id
             )
 
-            roster_rows.append(
-                (slot, exam, booking, student)
-            )
+            if student is not None:
+
+                roster_rows.append(
+                    (slot, exam, booking, student)
+                )
 
     return render_template(
         "examiner/roster.html",
-        roster_rows=roster_rows
+        roster_rows=roster_rows,
+        current_datetime=current_datetime
     )
 
 
@@ -456,6 +537,8 @@ def roster():
 )
 @role_required("examiner")
 def evaluate_student(booking_id):
+
+    refresh_lifecycle()
 
     booking = db.session.get(
         Booking,
@@ -507,6 +590,19 @@ def evaluate_student(booking_id):
         booking.student_id
     )
 
+    if exam is None or student is None:
+
+        flash("Associated examination or student not found.")
+
+        return redirect(url_for("examiner.roster"))
+
+    # Evaluation is enabled only after the booked slot has ended. This check
+    # applies to both GET and POST so a direct request cannot bypass it.
+    slot_end = datetime.combine(slot.date, slot.end_time)
+    if datetime.now() < slot_end:
+        flash("Evaluation will be available after the scheduled examination slot ends.", "warning")
+        return redirect(url_for("examiner.roster"))
+
     rubrics = Rubric.query.filter_by(
         exam_id=exam.id
     ).all()
@@ -525,9 +621,19 @@ def evaluate_student(booking_id):
         ).strip()
 
         scores = []
-        total_marks = 0
+        total_weightage = sum(rubric.weightage for rubric in rubrics)
+        weighted_total = 0.0
 
-        # Validate each rubric score.
+        if (
+            not isfinite(total_weightage)
+            or total_weightage <= 0
+            or any(not isfinite(rubric.weightage) or rubric.weightage <= 0 for rubric in rubrics)
+        ):
+            flash("The examination rubric has invalid weightage values. Ask Admin to correct the rubric.", "warning")
+            return redirect(url_for("examiner.roster"))
+
+        # Validate every raw criterion score, then calculate its weighted
+        # contribution to the examination's overall maximum marks.
         for rubric in rubrics:
 
             field_name = f"rubric_{rubric.id}"
@@ -549,7 +655,7 @@ def evaluate_student(booking_id):
                     )
                 )
 
-            if marks < 0 or marks > rubric.max_marks:
+            if not 0 <= marks <= rubric.max_marks:
 
                 flash(
                     f"Marks for {rubric.criterion_name} "
@@ -564,28 +670,22 @@ def evaluate_student(booking_id):
                 )
 
             scores.append((rubric, marks))
-
-            total_marks += marks
-
-        # Ensure total does not exceed examination maximum.
-        if total_marks > exam.max_marks:
-
-            flash("Total marks cannot exceed examination maximum marks.")
-
-            return redirect(
-                url_for(
-                    "examiner.evaluate_student",
-                    booking_id=booking_id
-                )
+            weighted_total += (
+                (marks / rubric.max_marks)
+                * (rubric.weightage / total_weightage)
+                * exam.max_marks
             )
+
+        # Since each raw score is bounded by its criterion maximum and the
+        # weights are normalized, the weighted total cannot exceed exam.max_marks.
+        total_marks = round(weighted_total, 2)
 
         try:
 
             evaluation = Evaluation(
                 booking_id=booking.id,
                 total_marks=total_marks,
-                remarks=remarks,
-                evaluated_at=datetime.now()
+                remarks=remarks
             )
 
             db.session.add(evaluation)
@@ -606,10 +706,11 @@ def evaluate_student(booking_id):
             booking.status = "Completed"
 
             db.session.commit()
+            refresh_lifecycle()
 
             flash("Evaluation submitted successfully.")
 
-        except Exception:
+        except SQLAlchemyError:
 
             db.session.rollback()
 

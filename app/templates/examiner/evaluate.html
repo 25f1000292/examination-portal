@@ -25,6 +25,7 @@
 >
 
     <h4 class="mt-4">Evaluation Criteria</h4>
+    <p class="text-muted">Each criterion contributes to the final examination score according to its relative weightage. The application normalizes the configured weights and calculates the result out of {{ exam.max_marks }}.</p>
 
     {% for rubric in rubrics %}
 
@@ -35,7 +36,8 @@
             <p>{{ rubric.description }}</p>
 
             <p>
-                Maximum Marks: {{ rubric.max_marks }}
+                Maximum Raw Marks: {{ rubric.max_marks }}<br>
+                Relative Weightage: {{ rubric.weightage }}
             </p>
 
             <label>Marks Obtained</label>

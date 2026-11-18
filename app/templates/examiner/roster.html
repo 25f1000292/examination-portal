@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Student Roster{% endblock %}
@@ -6,15 +5,19 @@
 {% block content %}
 
 <h2>Student Roster</h2>
+<p class="text-muted">Students registered for your examination slots.</p>
 
-<table class="table table-bordered mt-3">
+<table class="table table-bordered table-striped mt-3">
 
-    <thead>
+    <thead class="table-dark">
         <tr>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Email</th>
             <th>Examination</th>
             <th>Slot Date</th>
-            <th>Student</th>
-            <th>Email</th>
+            <th>Slot Time</th>
+            <th>Booking Status</th>
             <th>Action</th>
         </tr>
     </thead>
@@ -24,25 +27,40 @@
         {% for slot, exam, booking, student in roster_rows %}
 
         <tr>
-            <td>{{ exam.name }}</td>
-            <td>{{ slot.date }}</td>
+            <td>{{ student.id }}</td>
             <td>{{ student.name }}</td>
             <td>{{ student.email }}</td>
+            <td>{{ exam.name }}</td>
+            <td>{{ slot.date }}</td>
+            <td>{{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}</td>
+            <td>
+                <span class="badge {% if booking.status == 'Completed' %}bg-success{% elif booking.status == 'Booked' %}bg-primary{% else %}bg-secondary{% endif %}">
+                    {{ booking.status }}
+                </span>
+            </td>
 
             <td>
-                <a
-                    href="{{ url_for('examiner.evaluate_student', booking_id=booking.id) }}"
-                    class="btn btn-primary btn-sm"
-                >
-                    Evaluate
-                </a>
+                {% if booking.status == "Booked" and (slot.date < current_datetime.date() or (slot.date == current_datetime.date() and slot.end_time <= current_datetime.time())) %}
+                    <a
+                        href="{{ url_for('examiner.evaluate_student', booking_id=booking.id) }}"
+                        class="btn btn-primary btn-sm"
+                    >
+                        Evaluate
+                    </a>
+                {% elif booking.status == "Booked" %}
+                    <span class="text-muted">Available after slot ends</span>
+                {% elif booking.status == "Completed" %}
+                    <span class="badge bg-success">Evaluated</span>
+                {% else %}
+                    <span class="text-muted">Not applicable</span>
+                {% endif %}
             </td>
         </tr>
 
         {% else %}
 
         <tr>
-            <td colspan="5">
+            <td colspan="8" class="text-center">
                 No students have booked your slots.
             </td>
         </tr>
