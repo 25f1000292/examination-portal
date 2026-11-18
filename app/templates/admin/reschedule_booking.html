@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Reschedule Booking{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Reschedule Booking</h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- Current booking details -->
+    <div class="card mb-4">
+        <div class="card-header">Current Booking Details</div>
+        <div class="card-body">
+            <p><strong>Student:</strong> {{ student.name }}</p>
+            <p><strong>Examination:</strong> {{ exam.name }}</p>
+            <p><strong>Current Slot Date:</strong> {{ old_slot.date }}</p>
+            <p><strong>Current Slot Time:</strong> {{ old_slot.start_time }} - {{ old_slot.end_time }}</p>
+        </div>
+    </div>
+
+    <!-- Reschedule form -->
+    <div class="card mb-4">
+        <div class="card-header">Select New Slot</div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.reschedule_booking', booking_id=booking.id) }}">
+                <div class="mb-3">
+                    <label for="new_slot_id" class="form-label">Available Slots</label>
+                    <select class="form-select" id="new_slot_id" name="new_slot_id" required>
+                        {% for slot in candidate_slots %}
+                        <option value="{{ slot.id }}">
+                            {{ slot.date }} | {{ slot.start_time }} - {{ slot.end_time }} | Available: {{ slot.available_seats }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Reschedule</button>
+                <a href="{{ url_for('admin.all_bookings') }}" class="btn btn-secondary">Back</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

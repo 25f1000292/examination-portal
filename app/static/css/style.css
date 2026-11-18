@@ -1,0 +1,251 @@
+/* Simple dark theme for the Examination Management Portal. */
+
+:root {
+    color-scheme: dark;
+    --page-bg: #080808;
+    --panel-bg: #151515;
+    --panel-raised: #1c1c1c;
+    --border: #303030;
+    --text: #eeeeee;
+    --muted: #a3a3a3;
+    --accent: #d6d6d6;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+}
+
+.page-content {
+    flex: 1;
+    padding-top: 28px;
+    padding-bottom: 48px;
+}
+
+.page-messages {
+    padding-top: 16px;
+}
+
+.site-navbar {
+    background: #111111;
+    border-bottom: 1px solid var(--border);
+}
+
+.navbar-brand {
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.nav-link {
+    color: #bdbdbd;
+    padding-left: 0.7rem !important;
+    padding-right: 0.7rem !important;
+}
+
+.nav-link:hover,
+.nav-link:focus,
+.navbar-brand:hover {
+    color: #ffffff;
+}
+
+h1, h2, h3, h4, h5, h6,
+.card-title {
+    color: #f2f2f2;
+}
+
+p, .text-muted, .form-text {
+    color: var(--muted) !important;
+}
+
+.card,
+.modal-content,
+.dropdown-menu {
+    color: var(--text);
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+.card-header,
+.card-footer {
+    color: var(--text);
+    background: var(--panel-raised);
+    border-color: var(--border);
+    font-weight: 600;
+}
+
+/* Keep dashboard statistic cards consistent instead of using bright blocks. */
+.card.bg-primary,
+.card.bg-success,
+.card.bg-info,
+.card.bg-warning,
+.card.bg-secondary,
+.card.text-white {
+    color: var(--text) !important;
+    background: var(--panel-bg) !important;
+    border: 1px solid var(--border);
+}
+
+.card.bg-primary .card-title,
+.card.bg-success .card-title,
+.card.bg-info .card-title,
+.card.bg-warning .card-title,
+.card.bg-secondary .card-title,
+.card.text-white h1,
+.card.text-white h2,
+.card.text-white h3,
+.card.text-white h4,
+.card.text-white p {
+    color: var(--text) !important;
+}
+
+.table {
+    --bs-table-color: var(--text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-bg: #1a1a1a;
+    --bs-table-striped-color: var(--text);
+    --bs-table-hover-bg: #222222;
+    --bs-table-hover-color: #ffffff;
+    margin-bottom: 0;
+}
+
+.table th {
+    color: #d8d8d8;
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.form-label {
+    color: #dddddd;
+    font-weight: 500;
+}
+
+.form-control,
+.form-select {
+    color: var(--text);
+    background-color: #101010;
+    border: 1px solid #3a3a3a;
+    border-radius: 5px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    color: #ffffff;
+    background-color: #101010;
+    border-color: #888888;
+    box-shadow: 0 0 0 0.15rem rgba(180, 180, 180, 0.15);
+}
+
+.form-control::placeholder {
+    color: #777777;
+}
+
+.form-select option {
+    color: var(--text);
+    background: #151515;
+}
+
+.btn {
+    border-radius: 5px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    color: #111111;
+    background: #dedede;
+    border-color: #dedede;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    color: #000000;
+    background: #ffffff;
+    border-color: #ffffff;
+}
+
+.btn-secondary {
+    background: #393939;
+    border-color: #393939;
+}
+
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-dark,
+.btn-outline-info,
+.btn-outline-success,
+.btn-outline-warning {
+    color: #d5d5d5;
+    border-color: #555555;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-secondary:hover,
+.btn-outline-dark:hover,
+.btn-outline-info:hover,
+.btn-outline-success:hover,
+.btn-outline-warning:hover {
+    color: #111111;
+    background: #dddddd;
+    border-color: #dddddd;
+}
+
+.badge {
+    font-weight: 500;
+}
+
+.alert {
+    color: #eeeeee;
+    background: #1b1b1b;
+    border: 1px solid #414141;
+}
+
+.alert-success,
+.alert-warning,
+.alert-danger,
+.alert-info {
+    color: #eeeeee;
+    background: #1b1b1b;
+    border-color: #414141;
+}
+
+.btn-close {
+    filter: invert(1) grayscale(100%);
+}
+
+a {
+    color: #d0d0d0;
+}
+
+a:hover {
+    color: #ffffff;
+}
+
+hr {
+    border-color: #3a3a3a;
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .page-content {
+        padding-top: 20px;
+    }
+
+    .table-responsive {
+        border: 1px solid var(--border);
+        border-radius: 5px;
+    }
+}
