@@ -3,63 +3,72 @@
 {% block title %}Manage Users{% endblock %}
 
 {% block content %}
+<div class="container mt-4">
+    <h2>Manage Users</h2>
 
-<h2>Manage Users</h2>
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
 
-<table class="table table-bordered mt-3">
+    <!-- Add Examiner button -->
+    <div class="mb-3">
+        <a href="{{ url_for('admin.add_examiner') }}" class="btn btn-primary">Add Examiner</a>
+    </div>
 
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        {% for user in users %}
-
-        <tr>
-            <td>{{ user.id }}</td>
-            <td>{{ user.name }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.role }}</td>
-            <td>{{ user.status }}</td>
-
-            <td>
-
-                {% if user.role == "examiner" and user.status == "pending" %}
-
-                    <form
-                        method="POST"
-                        action="{{ url_for('admin.approve_examiner', user_id=user.id) }}"
-                    >
-                        <button type="submit" class="btn btn-success btn-sm">
-                            Approve
-                        </button>
-                    </form>
-
-                {% else %}
-
-                    No action
-
-                {% endif %}
-
-            </td>
-        </tr>
-
-        {% endfor %}
-
-    </tbody>
-
-</table>
-
-<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
-    Back to Dashboard
-</a>
-
+    <!-- Table of all users -->
+    <div class="card">
+        <div class="card-header">All Users</div>
+        <div class="card-body">
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Department</th>
+                        <th>Contact</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.role }}</td>
+                        <td>{{ user.status }}</td>
+                        <td>{{ user.department }}</td>
+                        <td>{{ user.contact }}</td>
+                        <td>
+                            {% if user.role == 'examiner' and user.status == 'pending' %}
+                            <!-- Approve button for pending examiners -->
+                            <form method="POST" action="{{ url_for('admin.approve_examiner', user_id=user.id) }}" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            {% elif user.role == 'examiner' and user.status == 'active' %}
+                            <!-- Deactivate button for active examiners -->
+                            <form method="POST" action="{{ url_for('admin.deactivate_examiner', user_id=user.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to deactivate this examiner?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Deactivate</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 {% endblock %}

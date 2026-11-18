@@ -1,57 +1,83 @@
 {% extends "base.html" %}
 
-{% block title %}Admin Dashboard{% endblock %}
+{% block title %}Admin Dashboard - EMP{% endblock %}
 
 {% block content %}
-
 <h2>Admin Dashboard</h2>
+<hr>
 
-<div class="row mt-4">
-
-    <div class="col-md-3">
-        <div class="card p-3">
-            <h5>Total Users</h5>
-            <h3>{{ total_users }}</h3>
+<!-- Statistics Cards -->
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Courses</h5>
+                <h3>{{ total_courses }}</h3>
+            </div>
         </div>
     </div>
-
-    <div class="col-md-3">
-        <div class="card p-3">
-            <h5>Total Courses</h5>
-            <h3>{{ total_courses }}</h3>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Total Examinations</h5>
+                <h3>{{ total_examinations }}</h3>
+            </div>
         </div>
     </div>
-
-    <div class="col-md-3">
-        <div class="card p-3">
-            <h5>Total Examinations</h5>
-            <h3>{{ total_examinations }}</h3>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Total Examiners</h5>
+                <h3>{{ total_examiners }}</h3>
+            </div>
         </div>
     </div>
-
-    <div class="col-md-3">
-        <div class="card p-3">
-            <h5>Pending Examiners</h5>
-            <h3>{{ pending_examiners }}</h3>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Total Students</h5>
+                <h3>{{ total_students }}</h3>
+            </div>
         </div>
     </div>
-
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-secondary">
+            <div class="card-body">
+                <h5 class="card-title">Total Slots</h5>
+                <h3>{{ total_slots }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-dark">
+            <div class="card-body">
+                <h5 class="card-title">Total Bookings</h5>
+                <h3>{{ total_bookings }}</h3>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div class="mt-4">
-
-    <a href="{{ url_for('admin.users') }}" class="btn btn-primary">
-        Manage Users
-    </a>
-
-    <a href="{{ url_for('admin.courses') }}" class="btn btn-primary">
-        Manage Courses
-    </a>
-
-    <a href="{{ url_for('admin.examinations') }}" class="btn btn-primary">
-        Manage Examinations
-    </a>
-
+<!-- Pending Examiners Alert -->
+{% if pending_examiners > 0 %}
+<div class="alert alert-warning mt-3">
+    <strong>{{ pending_examiners }}</strong> examiner(s) pending approval.
+    <a href="{{ url_for('admin.users') }}" class="alert-link">View Users</a>
 </div>
+{% endif %}
 
+<!-- Quick Links -->
+<div class="card mt-3">
+    <div class="card-header">
+        <h5 class="mb-0">Quick Actions</h5>
+    </div>
+    <div class="card-body">
+        <a href="{{ url_for('admin.courses') }}" class="btn btn-outline-primary me-2">Manage Courses</a>
+        <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-success me-2">Manage Examinations</a>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-info me-2">Manage Users</a>
+        <a href="{{ url_for('admin.all_slots') }}" class="btn btn-outline-secondary me-2">View Slots</a>
+        <a href="{{ url_for('admin.all_bookings') }}" class="btn btn-outline-dark me-2">View Bookings</a>
+        <a href="{{ url_for('admin.master_search') }}" class="btn btn-outline-warning">Search</a>
+    </div>
+</div>
 {% endblock %}

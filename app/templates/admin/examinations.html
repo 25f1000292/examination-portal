@@ -3,179 +3,141 @@
 {% block title %}Manage Examinations{% endblock %}
 
 {% block content %}
+<div class="container mt-4">
+    <h2>Manage Examinations</h2>
 
-<h2>Manage Examinations</h2>
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
 
-<h4 class="mt-4">Create Examination</h4>
-
-<form method="POST" action="{{ url_for('admin.examinations') }}">
-
-    <div class="mb-3">
-        <label>Course</label>
-
-        <select name="course_id" class="form-select" required>
-
-            <option value="">Select Course</option>
-
-            {% for course in courses %}
-
-                <option value="{{ course.id }}">
-                    {{ course.code }} - {{ course.title }}
-                </option>
-
-            {% endfor %}
-
-        </select>
+    <!-- Form to create a new examination -->
+    <div class="card mb-4">
+        <div class="card-header">Add New Examination</div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.examinations') }}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="exam_type" class="form-label">Exam Type</label>
+                        <select class="form-select" id="exam_type" name="exam_type" required>
+                            <option value="Written">Written</option>
+                            <option value="Practical">Practical</option>
+                            <option value="Viva">Viva</option>
+                            <option value="Online">Online</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="course_id" class="form-label">Course</label>
+                        <select class="form-select" id="course_id" name="course_id" required>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.code }} - {{ course.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="duration_mins" class="form-label">Duration (mins)</label>
+                        <input type="number" class="form-control" id="duration_mins" name="duration_mins" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="max_marks" class="form-label">Max Marks</label>
+                        <input type="number" class="form-control" id="max_marks" name="max_marks" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="slot_creation_start" class="form-label">Slot Creation Start</label>
+                        <input type="datetime-local" class="form-control" id="slot_creation_start" name="slot_creation_start" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="slot_creation_end" class="form-label">Slot Creation End</label>
+                        <input type="datetime-local" class="form-control" id="slot_creation_end" name="slot_creation_end" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="booking_start" class="form-label">Booking Start</label>
+                        <input type="datetime-local" class="form-control" id="booking_start" name="booking_start" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="booking_end" class="form-label">Booking End</label>
+                        <input type="datetime-local" class="form-control" id="booking_end" name="booking_end" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status" required>
+                        <option value="Draft">Draft</option>
+                        <option value="Slot Creation">Slot Creation</option>
+                        <option value="Booking Open">Booking Open</option>
+                        <option value="Closed">Closed</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Examination</button>
+            </form>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label>Examination Name</label>
-        <input type="text" name="name" class="form-control" required>
+    <!-- Table of all examinations -->
+    <div class="card">
+        <div class="card-header">All Examinations</div>
+        <div class="card-body">
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Course</th>
+                        <th>Duration</th>
+                        <th>Max Marks</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in examinations %}
+                    <tr>
+                        <td>{{ exam.id }}</td>
+                        <td>{{ exam.name }}</td>
+                        <td>{{ exam.exam_type }}</td>
+                        <td>
+                            {# Find the matching course code from courses list #}
+                            {% for course in courses %}
+                                {% if course.id == exam.course_id %}
+                                    {{ course.code }}
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>{{ exam.duration_mins }} mins</td>
+                        <td>{{ exam.max_marks }}</td>
+                        <td>{{ exam.status }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{{ url_for('admin.manage_rubrics', exam_id=exam.id) }}" class="btn btn-sm btn-info">Rubrics</a>
+                            <form method="POST" action="{{ url_for('admin.delete_examination', exam_id=exam.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this examination?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label>Examination Type</label>
-
-        <select name="exam_type" class="form-select" required>
-            <option value="">Select Type</option>
-            <option value="Viva">Viva</option>
-            <option value="Practical">Practical</option>
-            <option value="Project Demo">Project Demo</option>
-            <option value="Assessment">Assessment</option>
-        </select>
-    </div>
-
-    <div class="mb-3">
-        <label>Duration in Minutes</label>
-        <input
-            type="number"
-            name="duration_mins"
-            min="1"
-            class="form-control"
-            required
-        >
-    </div>
-
-    <div class="mb-3">
-        <label>Maximum Marks</label>
-        <input
-            type="number"
-            name="max_marks"
-            min="1"
-            class="form-control"
-            required
-        >
-    </div>
-
-    <div class="mb-3">
-        <label>Slot Creation Start</label>
-        <input
-            type="datetime-local"
-            name="slot_creation_start"
-            class="form-control"
-            required
-        >
-    </div>
-
-    <div class="mb-3">
-        <label>Slot Creation End</label>
-        <input
-            type="datetime-local"
-            name="slot_creation_end"
-            class="form-control"
-            required
-        >
-    </div>
-
-    <div class="mb-3">
-        <label>Booking Start</label>
-        <input
-            type="datetime-local"
-            name="booking_start"
-            class="form-control"
-            required
-        >
-    </div>
-
-    <div class="mb-3">
-        <label>Booking End</label>
-        <input
-            type="datetime-local"
-            name="booking_end"
-            class="form-control"
-            required
-        >
-    </div>
-
-    <button type="submit" class="btn btn-primary">
-        Create Examination
-    </button>
-
-</form>
-
-<hr>
-
-<h4>Existing Examinations</h4>
-
-<table class="table table-bordered">
-
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Type</th>
-            <th>Duration</th>
-            <th>Maximum Marks</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        {% for exam in examinations %}
-
-        <tr>
-            <td>{{ exam.name }}</td>
-            <td>{{ exam.exam_type }}</td>
-            <td>{{ exam.duration_mins }} minutes</td>
-            <td>{{ exam.max_marks }}</td>
-
-            <td>
-
-                <a
-                    href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}"
-                    class="btn btn-warning btn-sm"
-                >
-                    Edit
-                </a>
-
-                <a
-                    href="{{ url_for('admin.manage_rubrics', exam_id=exam.id) }}"
-                    class="btn btn-info btn-sm"
-                >
-                    Rubrics
-                </a>
-
-                <form
-                    method="POST"
-                    action="{{ url_for('admin.delete_examination', exam_id=exam.id) }}"
-                    class="d-inline"
-                >
-                    <button type="submit" class="btn btn-danger btn-sm">
-                        Delete
-                    </button>
-                </form>
-
-            </td>
-        </tr>
-
-        {% endfor %}
-
-    </tbody>
-
-</table>
-
-<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
-    Back to Dashboard
-</a>
-
+</div>
 {% endblock %}

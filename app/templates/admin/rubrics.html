@@ -1,118 +1,90 @@
 {% extends "base.html" %}
 
-{% block title %}Manage Rubrics{% endblock %}
+{% block title %}Manage Rubrics - {{ exam.name }}{% endblock %}
 
 {% block content %}
+<div class="container mt-4">
+    <h2>Rubrics for: {{ exam.name }}</h2>
 
-<h2>Manage Rubrics</h2>
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
 
-<h4>{{ exam.name }}</h4>
+    <p class="text-muted">Relative weightage determines how strongly each criterion contributes to the final examination score. Weights are normalized across all criteria.</p>
 
-<h5 class="mt-4">Add Rubric Criterion</h5>
-
-<form
-    method="POST"
-    action="{{ url_for('admin.manage_rubrics', exam_id=exam.id) }}"
->
-
-    <div class="mb-3">
-        <label>Criterion Name</label>
-        <input
-            type="text"
-            name="criterion_name"
-            class="form-control"
-            required
-        >
+    <!-- Form to add a new rubric criterion -->
+    <div class="card mb-4">
+        <div class="card-header">Add Rubric Criterion</div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.manage_rubrics', exam_id=exam.id) }}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="criterion_name" class="form-label">Criterion Name</label>
+                        <input type="text" class="form-control" id="criterion_name" name="criterion_name" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="max_marks" class="form-label">Max Marks</label>
+                        <input type="number" class="form-control" id="max_marks" name="max_marks" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="weightage" class="form-label">Relative Weightage</label>
+                        <input type="number" step="0.01" class="form-control" id="weightage" name="weightage" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Criterion</button>
+            </form>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label>Maximum Marks</label>
-        <input
-            type="number"
-            name="max_marks"
-            min="1"
-            class="form-control"
-            required
-        >
+    <!-- Table of existing rubrics -->
+    <div class="card mb-4">
+        <div class="card-header">Existing Rubric Criteria</div>
+        <div class="card-body">
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Criterion Name</th>
+                        <th>Max Marks</th>
+                        <th>Weightage</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rubric in rubrics %}
+                    <tr>
+                        <td>{{ rubric.id }}</td>
+                        <td>{{ rubric.criterion_name }}</td>
+                        <td>{{ rubric.max_marks }}</td>
+                        <td>{{ rubric.weightage }}</td>
+                        <td>{{ rubric.description }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.edit_rubric', rubric_id=rubric.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <form method="POST" action="{{ url_for('admin.delete_rubric', rubric_id=rubric.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this rubric?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label>Weightage</label>
-        <input
-            type="number"
-            name="weightage"
-            min="0.01"
-            step="0.01"
-            class="form-control"
-            required
-        >
-    </div>
-
-    <div class="mb-3">
-        <label>Description</label>
-        <textarea
-            name="description"
-            class="form-control"
-        ></textarea>
-    </div>
-
-    <button type="submit" class="btn btn-primary">
-        Add Criterion
-    </button>
-
-</form>
-
-<hr>
-
-<h4>Existing Rubric Criteria</h4>
-
-<table class="table table-bordered">
-
-    <thead>
-        <tr>
-            <th>Criterion</th>
-            <th>Maximum Marks</th>
-            <th>Weightage</th>
-            <th>Description</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        {% for rubric in rubrics %}
-
-        <tr>
-            <td>{{ rubric.criterion_name }}</td>
-            <td>{{ rubric.max_marks }}</td>
-            <td>{{ rubric.weightage }}</td>
-            <td>{{ rubric.description }}</td>
-
-            <td>
-
-                <form
-                    method="POST"
-                    action="{{ url_for('admin.delete_rubric', rubric_id=rubric.id) }}"
-                >
-                    <button type="submit" class="btn btn-danger btn-sm">
-                        Delete
-                    </button>
-                </form>
-
-            </td>
-        </tr>
-
-        {% endfor %}
-
-    </tbody>
-
-</table>
-
-<a
-    href="{{ url_for('admin.examinations') }}"
-    class="btn btn-secondary"
->
-    Back to Examinations
-</a>
-
+    <a href="{{ url_for('admin.examinations') }}" class="btn btn-secondary">Back to Examinations</a>
+</div>
 {% endblock %}

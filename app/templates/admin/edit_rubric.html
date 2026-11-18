@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Rubric{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Edit Rubric Criterion</h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- Edit rubric form -->
+    <div class="card mb-4">
+        <div class="card-header">Edit Criterion Details</div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.edit_rubric', rubric_id=rubric.id) }}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="criterion_name" class="form-label">Criterion Name</label>
+                        <input type="text" class="form-control" id="criterion_name" name="criterion_name"
+                               value="{{ rubric.criterion_name }}" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="max_marks" class="form-label">Max Marks</label>
+                        <input type="number" class="form-control" id="max_marks" name="max_marks"
+                               value="{{ rubric.max_marks }}" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="weightage" class="form-label">Relative Weightage</label>
+                        <input type="number" step="0.01" class="form-control" id="weightage" name="weightage"
+                               value="{{ rubric.weightage }}" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="2">{{ rubric.description }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Update Criterion</button>
+                <a href="{{ url_for('admin.manage_rubrics', exam_id=rubric.exam_id) }}" class="btn btn-secondary">Back</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
