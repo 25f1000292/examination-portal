@@ -1,3 +1,4 @@
+
 from functools import wraps
 
 from flask import (
@@ -21,6 +22,7 @@ def get_current_user():
 
     user = db.session.get(User, user_id)
 
+    # Reject deleted or inactive accounts
     if user is None or user.status != "active":
         session.clear()
         return None
@@ -59,6 +61,7 @@ def role_required(*allowed_roles):
                 flash("Please log in first.")
                 return redirect(url_for("auth.login"))
 
+            # Always check the role stored in the database
             if user.role not in allowed_roles:
                 flash("You are not authorized to access this page.")
                 return redirect(url_for("auth.login"))
